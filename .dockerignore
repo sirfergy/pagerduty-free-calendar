@@ -1,0 +1,5 @@
+.env
+.git
+.github
+*.md
+compose.yaml
