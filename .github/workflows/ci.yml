@@ -28,7 +28,7 @@ jobs:
 
   image:
     concurrency:
-      group: container-publish
+      group: ${{ github.event_name == 'pull_request' && format('pr-build-{0}', github.run_id) || 'container-publish' }}
       cancel-in-progress: false
       queue: max
     needs: test
