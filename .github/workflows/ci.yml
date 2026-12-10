@@ -11,9 +11,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, ARM64, linux-container]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -23,8 +27,12 @@ jobs:
       - run: go test -race ./...
 
   image:
+    concurrency:
+      group: ${{ github.event_name == 'pull_request' && format('pr-build-{0}', github.run_id) || 'container-publish' }}
+      cancel-in-progress: false
+      queue: max
     needs: test
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, linux-vm, ubuntu24]
     permissions:
       contents: read
       packages: write
